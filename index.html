@@ -200,7 +200,7 @@ function tap(x,y){
   setTimeout(()=>s.remove(),700);
 }
 const panel=document.getElementById('panel');
-let view='',acts=[];
+let view='',acts=[],copied=false;
 function row(title,note,label,fn){
   const i=fn?acts.push(fn)-1:-1;
   const m=title.match(/^(\p{Extended_Pictographic}\uFE0F?) (.*)$/u);
@@ -239,8 +239,18 @@ function render(){
     });
   }
   if(view==='friends'){
-    h+=row('Invite Friends','Needs Telegram and a server','Soon',null);
-    h+=row('Squads','Needs a server','Soon',null);
+    const u=window.Telegram&&Telegram.WebApp.initDataUnsafe&&Telegram.WebApp.initDataUnsafe.user;
+    const link='https://t.me/GoldTap_AppBot'+(u?'?start=ref_'+u.id:'');
+    h+=row('📨 Invite a friend','Share your link in Telegram','Share',()=>{
+      const url='https://t.me/share/url?url='+encodeURIComponent(link)+'&text='+encodeURIComponent('Play GOLDTAP with me! 🪙');
+      if(u)Telegram.WebApp.openTelegramLink(url);else window.open(url,'_blank');
+    });
+    h+=row('🔗 Your invite link','<span style="word-break:break-all;user-select:text">'+link+'</span>',copied?'Copied ✓':'Copy',()=>{
+      navigator.clipboard.writeText(link).then(()=>{copied=true;render();copied=false}).catch(()=>prompt('Copy your link',link));
+    });
+    h+='<h3 style="max-width:420px;margin:22px auto 8px;color:#ffe6a3">My friends</h3>';
+    h+=row('👥 Friends list','Counting and rewards need a server','Soon',null);
+    h+=row('🛡 Squads','Needs a server','Soon',null);
   }
   const head={tasks:['Tasks','Complete goals, earn rewards'],boost:['Boost','Upgrade your tapping power'],league:['League','Climb to Diamond'],friends:['Friends','Play together']}[view];
   if(head)h='<header><h2>'+head[0]+'</h2><p>'+head[1]+'</p><div class="bal">🪙 '+score.toLocaleString('en')+'</div></header>'+h;
